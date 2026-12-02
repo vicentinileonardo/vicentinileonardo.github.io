@@ -55,7 +55,12 @@ The body is Markdown `## Sections` with bullet points; it becomes the Details pa
 ## Safety nets
 
 * `ps2-head.html` returns the plain page if `/ps2.json` fails to load, if `ps2.js` throws while starting
-  (immediately, via `error` / `unhandledrejection`), or if the menu is not ready within 8 s.
+  (immediately, via `error` / `unhandledrejection`), if `ps2.css` fails to load, or if the menu is not
+  ready within 8 s.
+* First visit: `ps2.css` and the web fonts are added from script, so they block neither painting nor
+  `ps2.js`. The menu stays hidden on black until `ps2.js` adds `html.ps2-go`, which it does only after
+  `ps2.css` has loaded and the fonts have loaded (or 1 s has passed). Without this, the uncached first
+  load showed the boot unstyled and out of step with its CSS animation.
 * `window.__ps2ready` is set only on the last line of `ps2.js` startup. Keep it there.
 * Code in `ps2.js` must cope with optional data (e.g. a project with no `links`). A crash on missing
   data once blanked the whole menu; the browser tests now catch that class of bug.
