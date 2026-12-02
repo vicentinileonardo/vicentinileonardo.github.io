@@ -178,6 +178,13 @@ def run_config(pw, r, cfg, engine, ctx_args, mode):
         r.rec(cfg, 'crash: header menu shown', until(lambda: header_menu_shown(q)))
         ctx.close()
 
+        # menu styles cannot load -> plain page comes back (an unstyled menu would be unusable)
+        ctx = br.new_context(**ctx_args); q = ctx.new_page()
+        q.route('**/ps2/ps2.css', lambda rt: rt.abort())
+        q.goto(r.base + '/career/', wait_until='load')
+        r.rec(cfg, 'css failure: plain page back', until(lambda: plain_page_shown(q), 10))
+        ctx.close()
+
         if mode == 'keys':   # reduced motion: no boot, no animation loop, instant navigation
             ctx = br.new_context(viewport={'width': 1280, 'height': 800}, reduced_motion='reduce')
             ctx.add_init_script("window.__raf = 0; const _r = window.requestAnimationFrame; window.requestAnimationFrame = f => { window.__raf++; return _r.call(window, f) }")

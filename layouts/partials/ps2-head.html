@@ -1,5 +1,6 @@
 {{- /* Switches the page into the PS2 menu before first paint. Classic view (no JS, ?classic=1, or the
-     remembered choice) keeps the plain theme page. If the menu fails to start, the plain page comes back. */ -}}
+     remembered choice) keeps the plain theme page. If the menu fails to start, the plain page comes back.
+     The menu stays hidden (on black) until ps2.js adds .ps2-go, once its styles and fonts are in. */ -}}
 <script>
 (function () {
   var d = document.documentElement, v = null;
@@ -20,9 +21,15 @@
   var fromMenu = function (s) { return String(s || '').indexOf('ps2/ps2.js') >= 0; };
   addEventListener('error', function (e) { if (!window.__ps2ready && fromMenu(e.filename)) window.__ps2fail(); });
   addEventListener('unhandledrejection', function (e) { if (!window.__ps2ready && fromMenu(e.reason && e.reason.stack)) window.__ps2fail(); });
-  var add = function (href) { var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = href; document.head.appendChild(l); };
-  add('https://fonts.googleapis.com/css2?family=Arimo:wght@400;700&family=Share+Tech+Mono&display=swap');
-  add('{{ "ps2/ps2.css" | relURL }}');
+  // A stylesheet added from script blocks neither painting nor ps2.js, so on a first (uncached) visit the menu
+  // could start before its styles or fonts arrive. ps2.js awaits these promises before it starts the boot.
+  var add = function (href) {
+    var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = href;
+    var p = new Promise(function (ok) { l.onload = function () { ok(true); }; l.onerror = function () { ok(false); }; });
+    document.head.appendChild(l); return p;
+  };
+  window.__ps2fonts = add('https://fonts.googleapis.com/css2?family=Arimo:wght@400;700&family=Share+Tech+Mono&display=swap');
+  window.__ps2css = add('{{ "ps2/ps2.css" | relURL }}');
 })();
 </script>
-<style>:root{--phoneWidth:(max-width: 684px)}#ps2app{display:none}html.ps2 #ps2app{display:block}html.ps2 body>.container{display:none}html.ps2,html.ps2 body{background:#000}</style>
+<style>:root{--phoneWidth:(max-width: 684px)}#ps2app{display:none}html.ps2 #ps2app{display:block}html.ps2:not(.ps2-go) #ps2app{visibility:hidden}html.ps2 body>.container{display:none}html.ps2,html.ps2 body{background:#000}</style>

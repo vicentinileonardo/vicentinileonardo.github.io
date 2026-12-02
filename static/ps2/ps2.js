@@ -16,6 +16,13 @@ const GH = 'https://github.com/';
 let DATA;
 try { const r = await fetch(document.documentElement.dataset.ps2json || '/ps2.json'); if (!r.ok) throw new Error(r.status); DATA = await r.json(); }
 catch (e) { window.__ps2fail && window.__ps2fail(); return; }
+// first visit: wait for ps2.css (without it the menu is unusable: fall back to the plain page) and give the
+// web fonts up to 1 s, so the boot does not start unstyled, out of step with its CSS animation, or swap fonts mid-way
+if (!(await (window.__ps2css || true))) { window.__ps2fail && window.__ps2fail(); return; }
+await Promise.race([
+  Promise.resolve(window.__ps2fonts).then(() => Promise.all(['21px Arimo', '700 21px Arimo', '11px "Share Tech Mono"'].map(f => document.fonts.load(f)))).catch(() => {}),
+  new Promise(r => setTimeout(r, 1000)),
+]);
 if (!ON()) return;
 const toSave = x => ({id:x.id, s:x.save, t:x.short, c:x.subtitle, h:x.hue, d:x.summary, tags:x.tags || [], meta:x.meta, lead:x.lead,
   html:x.html, stack:x.stack || [], url:x.url, title:x.title, l:(x.links || []).map(l => [l.label, l.url])});
@@ -982,6 +989,7 @@ mq.addEventListener('change', e => { reduce = e.matches; startLoop(); if (reduce
 
 buildGrid();
 setLayout();
+document.documentElement.classList.add('ps2-go');   // reveal the menu (hidden ones cannot take focus); the first scene is set below, before any paint
 screen.focus({preventScroll:true});
 let seenBoot = false; try { seenBoot = sessionStorage.getItem('lvBooted') === '1'; } catch (e) {}
 document.querySelectorAll('.dev .cap').forEach((c, i) => { if (i < 3) c.textContent = CARDS[i].length + ' saves'; });
