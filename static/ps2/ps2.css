@@ -265,6 +265,7 @@ body{overflow:hidden;overscroll-behavior:none}
 /* portrait stage (360x560), used on phones */
 .portrait #tl{left:16px}.portrait #tr{right:16px}
 .portrait .boot-txt{top:250px;font-size:18px}
+.portrait .boot-txt small{font-size:10px;letter-spacing:.1em;white-space:nowrap}   /* one line in the 360 px portrait stage (needs ~325 px) */
 .portrait .mi{left:180px;font-size:27px}
 .portrait #mi0{top:292px}.portrait #mi1{top:324px}
 .portrait.subs #mi0{top:276px}.portrait.subs #mi1{top:330px}

@@ -138,6 +138,11 @@ def run_config(pw, r, cfg, engine, ctx_args, mode):
 
         p.goto(r.base + '/', wait_until='load')
         r.rec(cfg, 'PS2 mode starts', until(lambda: p.evaluate('() => !!window.__ps2ready') and ps2_on(p)))
+        # boot name and subtitle each fit on one line (the subtitle once wrapped on phones)
+        lines = p.evaluate("""() => [...document.querySelectorAll('.boot-txt, .boot-txt small')].map(e => {
+            const n = [...e.childNodes].find(c => c.nodeType === 3 && c.textContent.trim()), rg = document.createRange();
+            rg.selectNodeContents(n); return new Set([...rg.getClientRects()].map(x => Math.round(x.top))).size; })""")
+        r.rec(cfg, 'boot text on one line each', lines == [1, 1], lines)
         (flow_touch if mode == 'touch' else flow_keyboard)(r, p, cfg, engine)
 
         # deep links: same session, so no boot
